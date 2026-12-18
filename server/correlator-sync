@@ -1,0 +1,38 @@
+#!/usr/bin/ruby
+#
+# This file is part of CPEE-CORRELATOR-SYNC.
+#
+# CPEE-CORRELATOR-SYNC is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option) any
+# later version.
+#
+# CPEE-CORRELATOR-SYNC is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+# FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with
+# CPEE-CORRELATOR-SYNC (file LICENSE in the main directory). If not, see
+# <http://www.gnu.org/licenses/>.
+
+if File.exist?(File.join(__dir__,'..','lib','cpee-correlator-sync','implementation.rb'))
+  require_relative File.join(__dir__,'..','lib','cpee-correlator-sync','implementation')
+elsif File.exist?(File.join(Dir.home,'Projects','cpee-correlator-sync','lib','cpee-correlator-sync','implementation.rb'))
+  require_relative File.join(Dir.home, 'Projects','cpee-correlator-sync','lib','cpee-correlator-sync','implementation')
+else
+  require 'cpee-correlator-sync/implementation'
+end
+
+options = {
+  :host => 'localhost',
+  :port => 9312,
+  :secure => false
+}
+
+Riddl::Server.new(CPEE::Correlator::Sync::SERVER, options) do
+  accessible_description true
+  cross_site_xhr true
+
+  use CPEE::Correlator::Sync::implementation(@riddl_opts)
+end.loop!
